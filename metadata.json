@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "krasyid822",
+                "WebAddress": "https://github.com/krasyid822"
+            }
+        ],
+        "Category": "System Information",
+        "Copyright": "Copyright © 2026 krasyid822",
+        "Description": "Menampilkan latensi jaringan (Ping) serta kecepatan Download dan Upload secara realtime di panel",
+        "Icon": "network-wired",
+        "Id": "org.kde.plasma.netlatency",
+        "License": "GPL-3.0-or-later",
+        "Name": "Realtime Network Monitor (Ping, D, U)",
+        "Version": "1.1",
+        "Website": "https://github.com/krasyid822"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
