@@ -19,13 +19,18 @@ PlasmoidItem {
     readonly property bool useSystemFont: Plasmoid.configuration.useSystemFont
     readonly property int customFontSize: Plasmoid.configuration.customFontSize
     readonly property int barHeight: Plasmoid.configuration.barHeight
-    readonly property string targetHost: Plasmoid.configuration.targetHost || "1.1.1.1"
+    readonly property string targetHost: (Plasmoid.configuration.targetHost || "1.1.1.1").trim() || "1.1.1.1"
+    readonly property string fallbackHost: targetHost === "8.8.8.8" ? "1.1.1.1" : "8.8.8.8"
+    readonly property int refreshInterval: Plasmoid.configuration.refreshInterval || 500
 
     property double prevRxBytes: -1
     property double prevTxBytes: -1
     property double prevTimestamp: 0
+    property int pingFailCount: 0
+    property bool useFallbackHost: false
 
-    readonly property string pingCmd: "ping -c 1 -W 1 " + targetHost
+    readonly property string activePingHost: useFallbackHost ? fallbackHost : targetHost
+    readonly property string pingCmd: "ping -c 1 -W 2 " + activePingHost
     readonly property string netDevCmd: "cat /proc/net/dev"
 
     readonly property font activeFont: {
@@ -70,11 +75,12 @@ PlasmoidItem {
             var stdout = data["stdout"] || ""
             var exitCode = data["exit code"]
 
-            if (sourceName === root.pingCmd) {
+            if (sourceName.startsWith("ping -c 1 -W 2 ")) {
                 if (exitCode === 0 && stdout !== "") {
                     var match = stdout.match(/(?:time|waktu|zeit|temps)=([0-9.,]+)\s*ms/i)
                     if (match && match[1]) {
                         var ms = parseFloat(match[1].replace(",", "."))
+                        root.pingFailCount = 0
                         root.latencyValue = Math.round(ms) + " ms"
 
                         if (ms < 60) {
@@ -89,8 +95,12 @@ PlasmoidItem {
                         root.pingBarColor = "#da4453"
                     }
                 } else {
-                    root.latencyValue = "Offline"
-                    root.pingBarColor = "#da4453"
+                    root.pingFailCount += 1
+                    root.useFallbackHost = !root.useFallbackHost
+                    if (root.pingFailCount >= 3) {
+                        root.latencyValue = "Offline"
+                        root.pingBarColor = "#da4453"
+                    }
                 }
             } else if (sourceName === root.netDevCmd) {
                 if (exitCode === 0 && stdout !== "") {
@@ -142,15 +152,21 @@ PlasmoidItem {
     }
 
     Timer {
-        id: updateTimer
-        interval: 1000
+        id: netTimer
+        interval: root.refreshInterval
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: {
-            executable.exec(root.pingCmd)
-            executable.exec(root.netDevCmd)
-        }
+        onTriggered: executable.exec(root.netDevCmd)
+    }
+
+    Timer {
+        id: pingTimer
+        interval: Math.max(1000, root.refreshInterval)
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: executable.exec(root.pingCmd)
     }
 
     compactRepresentation: RowLayout {

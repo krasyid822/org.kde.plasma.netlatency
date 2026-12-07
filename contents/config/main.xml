@@ -17,5 +17,8 @@
         <entry name="targetHost" type="String">
             <default>1.1.1.1</default>
         </entry>
+        <entry name="refreshInterval" type="Int">
+            <default>500</default>
+        </entry>
     </group>
 </kcfg>

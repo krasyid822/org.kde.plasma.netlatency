@@ -49,7 +49,7 @@ To apply changes after editing the source:
 
 ```bash
 kbuildsycoca6 --noincremental
-plasmashell --replace &
+kstart plasmashell --replace &
 ```
 
 ## Configuration

@@ -9,6 +9,7 @@ KCM.SimpleKCM {
     property alias cfg_customFontSize: fontSizeSpin.value
     property alias cfg_barHeight: barHeightSpin.value
     property alias cfg_targetHost: targetHostField.text
+    property alias cfg_refreshInterval: refreshIntervalSpin.value
 
     Kirigami.FormLayout {
         QQC2.CheckBox {
@@ -36,6 +37,14 @@ KCM.SimpleKCM {
             id: targetHostField
             Kirigami.FormData.label: "Server Tujuan Ping:"
             placeholderText: "1.1.1.1"
+        }
+
+        QQC2.SpinBox {
+            id: refreshIntervalSpin
+            Kirigami.FormData.label: "Interval Refresh (ms):"
+            from: 250
+            to: 5000
+            stepSize: 250
         }
     }
 }
